@@ -47,7 +47,7 @@ h2::after{content:"";display:block;width:26px;height:1px;background:var(--accent
 .about{max-width:640px;margin:50px auto 0;text-align:center;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:30px 22px}
 .book{background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.cover{aspect-ratio:2/3;border-radius:3px 7px 7px 3px;display:flex;flex-direction:column;justify-content:space-between;padding:12px 10px;color:#fff;font-family:"Noto Serif TC",serif;font-weight:400;letter-spacing:.12em;box-shadow:inset 4px 0 0 rgba(0,0,0,.18),0 14px 26px -14px rgba(0,0,0,.5);filter:saturate(.55) brightness(1.05);overflow:hidden;transition:transform .25s}
+.cover{aspect-ratio:3/4;border-radius:3px 7px 7px 3px;display:flex;flex-direction:column;justify-content:space-between;padding:12px 10px;color:#fff;font-family:"Noto Serif TC",serif;font-weight:400;letter-spacing:.12em;box-shadow:inset 4px 0 0 rgba(0,0,0,.18),0 14px 26px -14px rgba(0,0,0,.5);filter:saturate(.55) brightness(1.05);overflow:hidden;transition:transform .25s}
 .banner{position:relative;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background-size:cover;background-position:center;padding:40px 20px}
 .banner::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(30,18,8,.38),rgba(30,18,8,.52))}
 .banner>*{position:relative}
@@ -95,6 +95,8 @@ mark{background:color-mix(in srgb,var(--accent2) 35%,transparent);color:inherit}
 .bp{display:grid;grid-template-columns:minmax(150px,260px) 1fr;gap:36px;margin-top:10px}
 .bp dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:16px 0}
 .bp dt{color:var(--mute)}.bp dd{margin:0}
+.lnk{font:inherit;letter-spacing:inherit;background:none;border:0;border-bottom:1px solid var(--accent2);padding:0;color:var(--accent);cursor:pointer}
+.lnk:hover{color:var(--accent2)}
 @media(max-width:600px){.bp{grid-template-columns:1fr}.bp .cover{max-width:200px}}
 footer{text-align:center;color:var(--mute);font-size:.85rem;letter-spacing:.25em;padding:40px 20px}
 </style>
@@ -119,6 +121,7 @@ const ERAS=["1999 年以前","2000–2009","2010–2019","2020 年以後"];
 const era=y=>y<2000?ERAS[0]:y<2010?ERAS[1]:y<2020?ERAS[2]:ERAS[3];
 const THEMES=[...new Set(BOOKS.map(b=>b.theme))];
 const PUBS=[...new Set(BOOKS.map(b=>b.publisher))];
+const PLACES=[...new Set(BOOKS.map(b=>b.place))];
 const RATES=[["全部","全部"],["5","5 星"],["4","4 星"],["3","3 星以下"],["none","未評分"]];
 const rateOk=(b,f)=>f==="全部"||(f==="5"&&b.rating===5)||(f==="4"&&b.rating===4)||(f==="3"&&b.rating&&b.rating<=3)||(f==="none"&&!b.rating);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -131,7 +134,7 @@ document.getElementById("hs").innerHTML=ic("search");
 const app=document.getElementById("app");
 const BANNERS={index:"images/banner-index.jpg",ask:"images/banner-ask.jpg",about:"images/banner-about.jpg"}; // 各分頁頂端的橫幅圖片（放在 images 資料夾，想換圖就上傳同檔名的新圖片）
 const banner=(k,t,sub)=>`<section class="banner" style="background-image:url('${BANNERS[k]}')"><h1>${t}</h1><p>${sub}</p></section>`;
-let F={theme:"全部",era:"全部",rate:"全部",pub:"全部",status:"全部"},cur="home";
+let F={theme:"全部",era:"全部",rate:"全部",pub:"全部",place:"全部",status:"全部"},cur="home";
 const HERO_IMG="images/hero.jpg"; // 首頁主視覺照片（與 index.html 放在同一層）
 const COVER_DIR="images/covers/"; // 封面：放入 images/covers/書籍編號.jpg（例如 1.jpg），找不到時自動使用預設封面
 
@@ -181,8 +184,8 @@ function chips(label,key,opts){
 }
 function index(){
   const all=v=>[["全部","全部"]].concat(v.map(x=>[x,x]));
-  const list=BOOKS.filter(b=>(F.theme==="全部"||b.theme===F.theme)&&(F.era==="全部"||era(b.year)===F.era)&&rateOk(b,F.rate)&&(!F.pub||F.pub==="全部"||b.publisher===F.pub)&&(F.status==="全部"||b.status===F.status));
-  app.innerHTML=`${banner("index","分類索引","依主題、年代與評分，找到想讀的那一本書")}<div class="w"><div class="filters">${chips("主題","theme",all(THEMES))}${chips("年代","era",all(ERAS))}${chips("評分","rate",RATES)}${chips("出版社","pub",all(PUBS))}${chips("狀態","status",all(["已讀","閱讀中","未讀"]))}</div>
+  const list=BOOKS.filter(b=>(F.theme==="全部"||b.theme===F.theme)&&(F.era==="全部"||era(b.year)===F.era)&&rateOk(b,F.rate)&&(!F.pub||F.pub==="全部"||b.publisher===F.pub)&&(!F.place||F.place==="全部"||b.place===F.place)&&(F.status==="全部"||b.status===F.status));
+  app.innerHTML=`${banner("index","分類索引","依主題、年代與評分，找到想讀的那一本書")}<div class="w"><div class="filters">${chips("主題","theme",all(THEMES))}${chips("年代","era",all(ERAS))}${chips("評分","rate",RATES)}${chips("出版社","pub",all(PUBS))}${chips("出版地","place",all(PLACES))}${chips("狀態","status",all(["已讀","閱讀中","未讀"]))}</div>
   <p class="note">共 ${list.length} 本符合條件${list.length?"，點選書籍可查看完整資料與心得。":""}</p>
   ${list.length?`<div class="grid">${list.map(b=>card(b)).join("")}</div>`:`<p>沒有符合的書，試著放寬條件吧。</p>`}</div>`;
 }
@@ -231,6 +234,7 @@ function about(){
   <div class="links">${L.map(l=>`<a class="lk" href="${l[3]}" target="_blank" rel="noopener">${ic(l[0])}<div><b>${l[1]}</b><small>${l[2]}</small></div>${ic("arrow","ar")}</a>`).join("")}</div></div>`;
 }
 // ===== 書籍單頁 =====
+const lk=(k,v,t)=>`<button class="lnk" data-gk="${k}" data-gv="${esc(v)}">${t}</button>`;
 let backTo="",lastQ="",sup=0;
 function bookPage(id){
   const b=BOOKS.find(x=>x.id==id);if(!b){show("home");return}
@@ -239,7 +243,7 @@ function bookPage(id){
   document.title=b.title+"｜我的藏書室";
   app.innerHTML=`<div class="w"><p><button class="chip" data-back="1">← 返回</button></p>
   <article class="bp">${cover(b)}<div><h1 class="serif" style="font-weight:600;letter-spacing:.1em;margin:0 0 6px">${esc(b.title)}</h1><div>${esc(b.author)}</div>
-  <dl><dt>出版年</dt><dd>${b.year}</dd><dt>出版地</dt><dd>${esc(b.place)}</dd><dt>出版者</dt><dd>${esc(b.publisher)}</dd><dt>主題</dt><dd>${esc(b.theme)}${b.sub?" · "+esc(b.sub):""}</dd><dt>閱讀狀態</dt><dd><span class="tag ${tagCls(b.status)}">${esc(b.status)}</span></dd><dt>評分</dt><dd>${stars(b.rating)}</dd></dl>
+  <dl><dt>出版年</dt><dd>${lk("era",era(b.year),b.year)}</dd><dt>出版地</dt><dd>${lk("place",b.place,esc(b.place))}</dd><dt>出版者</dt><dd>${lk("pub",b.publisher,esc(b.publisher))}</dd><dt>主題</dt><dd>${lk("theme",b.theme,esc(b.theme))}${b.sub?" · "+b.sub.split("、").map(t=>`<button class="lnk" data-gs="${esc(t)}">${esc(t)}</button>`).join("、"):""}</dd><dt>閱讀狀態</dt><dd>${lk("status",b.status,`<span class="tag ${tagCls(b.status)}">${esc(b.status)}</span>`)}</dd><dt>評分</dt><dd>${b.rating?lk("rate",b.rating>=4?String(b.rating):"3",stars(b.rating)):lk("rate","none","尚未評分")}</dd></dl>
   <h3 class="serif" style="margin:26px 0 6px;letter-spacing:.3em;font-weight:400">心得</h3><p>${b.review?esc(b.review):"尚未寫下心得。"}</p></div></article>
   ${rel.length?`<h2>同主題的書</h2><div class="grid">${rel.map(x=>card(x)).join("")}</div>`:""}</div>`;
   window.scrollTo(0,0);
@@ -266,6 +270,8 @@ document.addEventListener("click",async e=>{
   if(c("#hgo")){openSearch(document.getElementById("hq").value);return}
   if(t.id==="cl"||t.id==="mo"){document.getElementById("modal").innerHTML="";return}
   if(c("[data-back]")){backBtn();return}
+  if(c("[data-gk]")){const a=c("[data-gk]");F={theme:"全部",era:"全部",rate:"全部",pub:"全部",place:"全部",status:"全部"};F[a.dataset.gk]=a.dataset.gv;show("index");return}
+  if(c("[data-gs]")){openSearch(c("[data-gs]").dataset.gs);return}
   if(c(".book")){goBook(c(".book").dataset.id);return}
   if(c(".stat")){F={theme:"全部",era:"全部",rate:"全部",status:"全部"};const f=c(".stat").dataset.f;if(f!=="all"){const[k,v]=f.split("=");F[k]=v}show("index");return}
   if(t.dataset.theme){F={theme:t.dataset.theme,era:"全部",rate:"全部",status:"全部"};show("index");return}
