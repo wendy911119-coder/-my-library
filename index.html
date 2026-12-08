@@ -300,12 +300,12 @@ function stats(){
 // ===== 推薦資源與圖書館搜尋 =====
 let libQ="";
 const RES=[["臺灣雲端書庫","https://www.ebookservice.tw/","電子書借閱服務，可用圖書館借閱證使用。實際借閱規則請以網站公告為準。"],["國立公共資訊圖書館","https://www.nlpi.edu.tw/","教育部國立公共資訊圖書館，提供電子書服務平台與公共圖書館數位資源入口網，也可申辦數位借閱證。"]];
-const LIBS=[["全國圖書書目資訊網（NBINet）","https://nbinet.ncl.edu.tw/","一次查詢全台各合作圖書館的紙本館藏"],["國家圖書館","https://www.ncl.edu.tw/","前往國家圖書館網站，查詢國圖館藏與出版品"],["臺北市立圖書館","https://tpml.gov.taipei/","前往市圖網站，使用「館藏查詢系統」查詢市圖各分館館藏"],["國資圖電子書服務平台","https://ebook.nlpi.edu.tw/","查詢可借閱的電子書"],["臺灣雲端書庫","https://www.ebookservice.tw/","查詢可借閱的電子書"]];
+const LIBS=[["全國圖書書目資訊網（NBINet）","https://nbinet.ncl.edu.tw/","一次查詢全台各合作圖書館的紙本館藏","https://nbinet.primo.exlibrisgroup.com/nde/search?query={q}&tab=LibraryCatalog&search_scope=MyInstitution&lang=zh-tw&vid=886NCL_NBINET:NBINET"],["國家圖書館","https://www.ncl.edu.tw/","查詢國家圖書館館藏","https://ncltw.primo.exlibrisgroup.com/nde/search?tab=LibraryCatalog&vid=886NCL_INST:LIB&lang=zh-tw&search_scope=MyInstitution&query={q}"],["臺北市立圖書館","https://tpml.gov.taipei/","查詢市圖各分館館藏","https://book.tpml.edu.tw/search?searchInput={q}&searchField=FullText"],["國資圖電子書服務平台","https://ebook.nlpi.edu.tw/","查詢可借閱的電子書","https://ebook.nlpi.edu.tw/search?searchField=FullText&searchInput={q}"],["臺灣雲端書庫","https://www.ebookservice.tw/","查詢可借閱的電子書","https://www.ebookservice.tw/tp/search/?q={q}&page=1"]];
 function res(){
   app.innerHTML=`${banner("about","推薦資源","找書、借書、讀電子書的好幫手")}<div class="w ab" style="max-width:820px"><h2>推薦資源</h2>
   <div class="links">${RES.map(r=>`<a class="lk" href="${r[1]}" target="_blank" rel="noopener"><div><b>${r[0]}</b><small>${r[2]}</small><small>${r[1]}</small></div>${ic("arrow","ar")}</a>`).join("")}</div>
   <h2>全台圖書館搜尋</h2>
-  <p class="note" style="text-align:center">輸入書名，再按下方任一個按鈕：書名會自動複製並開啟對應網站，到網站的搜尋欄貼上就能查館藏。</p>
+  <p class="note" style="text-align:center">輸入書名，再按下方任一個按鈕，就會直接開啟該圖書館的搜尋結果。</p>
   <div class="pill big" style="margin-top:16px">${ic("search")}<input id="lq" value="${esc(libQ)}" placeholder="輸入書名、作者或 ISBN…" aria-label="圖書館搜尋"></div>
   <p class="note" id="lm" style="text-align:center;min-height:1.6em"></p>
   <div class="links">${LIBS.map(l=>`<button class="lk" data-lib="${esc(l[1])}"><div><b>${l[0]}</b><small>${l[2]}</small></div>${ic("arrow","ar")}</button>`).join("")}</div>
@@ -383,7 +383,10 @@ document.addEventListener("click",async e=>{
   if(c("#mgo")){mapGo();return}
   if(c("#mloc")){mapLoc();return}
   if(c("[data-find]")){const k=BOOKS.find(x=>x.id==c("[data-find]").dataset.find);if(k){libQ=k.title.split(/[：:，,]/)[0];show("res")}return}
-  if(c("[data-lib]")){const q=((document.getElementById("lq")||{}).value||"").trim(),m=document.getElementById("lm");libQ=q;window.open(c("[data-lib]").dataset.lib,"_blank","noopener");if(q){try{await navigator.clipboard.writeText(q);if(m)m.textContent="已複製「"+q+"」，請到網站的搜尋欄貼上"}catch(err){if(m)m.textContent="請自行複製書名：「"+q+"」"}}else if(m)m.textContent="";return}
+  if(c("[data-lib]")){const base=c("[data-lib]").dataset.lib,L=LIBS.find(x=>x[1]===base),q=((document.getElementById("lq")||{}).value||"").trim(),m=document.getElementById("lm");libQ=q;
+    if(L&&L[3]&&q){window.open(L[3].replace("{q}",encodeURIComponent(q)),"_blank","noopener");if(m)m.textContent="已用「"+q+"」開啟「"+L[0]+"」的搜尋結果";return}
+    window.open(base,"_blank","noopener");
+    if(q){try{await navigator.clipboard.writeText(q);if(m)m.textContent="已複製「"+q+"」，請到網站的搜尋欄貼上"}catch(err){if(m)m.textContent="請自行複製書名：「"+q+"」"}}else if(m)m.textContent="（沒有輸入書名，已直接開啟網站首頁）";return}
   if(c(".book")){goBook(c(".book").dataset.id);return}
   if(c(".stat")){F={theme:"全部",era:"全部",rate:"全部",status:"全部"};const f=c(".stat").dataset.f;if(f!=="all"){const[k,v]=f.split("=");F[k]=v}show("index");return}
   if(t.dataset.theme){F={theme:t.dataset.theme,era:"全部",rate:"全部",status:"全部"};show("index");return}
