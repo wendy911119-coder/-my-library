@@ -99,6 +99,27 @@ mark{background:color-mix(in srgb,var(--accent2) 35%,transparent);color:inherit}
 .lnk:hover{color:var(--accent2)}
 button.lk{font:inherit;border:0;text-align:left;width:100%;cursor:pointer}
 .lk small{display:block}
+/* 標題與導覽列避免超出畫面 */
+nav{overflow-x:auto;min-width:0;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{white-space:nowrap;flex:none}
+.bar{gap:20px}.ib,.logo{flex:none}
+.hero h1,.banner h1{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:900px){.bar{gap:10px;padding:0 14px}nav button{padding:0 10px;letter-spacing:.06em;font-size:.88rem}.logo{letter-spacing:.06em;font-size:1.05rem}.logo svg{width:28px;height:28px}}
+@media(max-width:600px){.hero h1{letter-spacing:.1em}.banner h1{letter-spacing:.12em}.hero p,.banner p{letter-spacing:.04em}.hero,.banner{padding-left:14px;padding-right:14px}}
+/* 導覽列與標題：避免超出範圍 */
+.bar{gap:clamp(10px,2.5vw,36px)}
+.logo{flex:none}
+nav{min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;white-space:nowrap}
+@media(max-width:1000px){nav button{padding:0 9px;letter-spacing:.06em;font-size:.88rem}.logo{letter-spacing:.06em}}
+.banner>*{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:600px){.banner h1{letter-spacing:.12em}.banner p{letter-spacing:.05em}.hero h1{letter-spacing:.1em}.hero p{letter-spacing:.06em}}
+.banner.pic{min-height:clamp(180px,32vw,360px);padding:0}
+.banner.pic::before{display:none}
+.rowbtn{background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.rowbtn h3{font-weight:400;font-size:.95rem;margin:0}.rowbtn small{display:block;color:var(--mute)}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #app.pg>*{animation:fadeIn .4s ease both}
 @media (prefers-reduced-motion:reduce){#app.pg>*{animation:none}}
@@ -217,13 +238,14 @@ function openBook(id){
   <p class="rev"><b>心得：</b>${b.review?esc(b.review):"尚未寫下心得。"}</p><button class="x" id="cl">關閉</button></div></div>`;
 }
 // ===== 全站搜尋 =====
-function openSearch(q){
+function openSearch(q,site){siteMode=!!site;
   cur="search";document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));
-  app.innerHTML=`<div class="w"><div class="pill big">${ic("search")}<input id="gs" value="${esc(q)}" placeholder="搜尋書名、作者、出版者、心得…" aria-label="全站搜尋"></div><div id="sr"></div></div>`;
+  app.innerHTML=`<div class="w"><div class="pill big">${ic("search")}<input id="gs" value="${esc(q)}" placeholder="${site?"搜尋全站：書籍、頁面、資源、聯絡方式…":"搜尋書名、作者、出版者、心得…"}" aria-label="全站搜尋"></div><div id="sr"></div></div>`;
   document.getElementById("gs").focus();results(q);window.scrollTo(0,0);
 }
 function results(q){
   q=q.trim();const el=document.getElementById("sr");if(!el)return;
+  if(siteMode&&q){siteResults(q,el);return}
   if(!q){el.innerHTML='<p class="note" style="text-align:center">輸入關鍵字，搜尋整個藏書室。</p>';return}
   const k=q.toLowerCase(),re=new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
   const hl=s=>esc(s).replace(re,m=>"<mark>"+m+"</mark>");
@@ -299,10 +321,11 @@ function stats(){
 }
 // ===== 推薦資源與圖書館搜尋 =====
 let libQ="";
+const RES_IMG="images/banner-res.jpg"; // 推薦資源頁的橫幅插畫
 const RES=[["臺灣雲端書庫","https://www.ebookservice.tw/","電子書借閱服務，可用圖書館借閱證使用。實際借閱規則請以網站公告為準。"],["國立公共資訊圖書館","https://www.nlpi.edu.tw/","教育部國立公共資訊圖書館，提供電子書服務平台與公共圖書館數位資源入口網，也可申辦數位借閱證。"]];
 const LIBS=[["全國圖書書目資訊網（NBINet）","https://nbinet.ncl.edu.tw/","一次查詢全台各合作圖書館的紙本館藏","https://nbinet.primo.exlibrisgroup.com/nde/search?query={q}&tab=LibraryCatalog&search_scope=MyInstitution&lang=zh-tw&vid=886NCL_NBINET:NBINET"],["國家圖書館","https://www.ncl.edu.tw/","查詢國家圖書館館藏","https://ncltw.primo.exlibrisgroup.com/nde/search?tab=LibraryCatalog&vid=886NCL_INST:LIB&lang=zh-tw&search_scope=MyInstitution&query={q}"],["臺北市立圖書館","https://tpml.gov.taipei/","查詢市圖各分館館藏","https://book.tpml.edu.tw/search?searchInput={q}&searchField=FullText"],["國資圖電子書服務平台","https://ebook.nlpi.edu.tw/","查詢可借閱的電子書","https://ebook.nlpi.edu.tw/search?searchField=FullText&searchInput={q}"],["臺灣雲端書庫","https://www.ebookservice.tw/","查詢可借閱的電子書","https://www.ebookservice.tw/tp/search/?q={q}&page=1"]];
 function res(){
-  app.innerHTML=`${banner("about","推薦資源","找書、借書、讀電子書的好幫手")}<div class="w ab" style="max-width:820px"><h2>推薦資源</h2>
+  app.innerHTML=`<section class="banner pic" style="background-image:url('${RES_IMG}')" role="img" aria-label="閱讀資源插畫"></section><div class="w ab" style="max-width:820px"><h2>推薦資源</h2>
   <div class="links">${RES.map(r=>`<a class="lk" href="${r[1]}" target="_blank" rel="noopener"><div><b>${r[0]}</b><small>${r[2]}</small><small>${r[1]}</small></div>${ic("arrow","ar")}</a>`).join("")}</div>
   <h2>全台圖書館搜尋</h2>
   <p class="note" style="text-align:center">輸入書名，再按下方任一個按鈕，就會直接開啟該圖書館的搜尋結果。</p>
@@ -336,6 +359,32 @@ function mapLoc(){
     if(n)n.textContent="已用你目前的位置搜尋。這個網站不會儲存你的位置，地圖由 Google 提供。";
   },()=>{if(n)n.textContent="無法取得位置（可能未允許定位），請改用輸入地址搜尋。"},{timeout:10000});
 }
+// ===== 全站搜尋（右上角搜尋圖示） =====
+let siteMode=false,lastSiteMode=false;
+function siteItems(){
+  const out=[];
+  [["home","首頁","藏書室首頁：正在閱讀、推薦書籍、新書上架"],["index","分類索引","依主題、年代、評分、出版社、出版地、閱讀狀態篩選書籍，也可排序與切換列表"],["stats","閱讀統計","藏書數量、平均評分、主題與年代分布、年度最愛"],["res","推薦資源","電子書與圖書館資源、全台圖書館搜尋、附近公共圖書館地圖"],["ask","訪客提問","留下對書或閱讀的提問"],["about","關於藏書室","成立網頁的理由，以及 Instagram、Threads、電子郵件等聯絡方式"]].forEach(p=>out.push({k:"頁面",t:p[1],d:p[2],a:`data-go="${p[0]}"`}));
+  out.push({k:"頁面",t:"為什麼成立這個網頁",d:"為閱讀留下痕跡，記錄出版資訊、閱讀狀態、評分與心得；依主題年代評分整理索引並加上搜尋；認識同樣愛書的人",a:'data-go="about"'});
+  out.push({k:"頁面",t:"附近的公共圖書館地圖",d:"輸入地址或使用目前位置，查看附近的公共圖書館",a:'data-go="res"'});
+  RES.forEach(r=>out.push({k:"推薦資源",t:r[0],d:r[2],a:`data-ext="${esc(r[1])}"`}));
+  LIBS.forEach(l=>out.push({k:"圖書館搜尋",t:l[0],d:l[2],a:'data-go="res"'}));
+  [["Instagram","@w911119","https://www.instagram.com/w911119/"],["Threads","@w911119","https://www.threads.com/@w911119"],["電子郵件","wendy911119@gmail.com","mailto:wendy911119@gmail.com"]].forEach(c=>out.push({k:"聯絡方式",t:c[0],d:c[1],a:`data-ext="${esc(c[2])}"`}));
+  const F2=(label,key,arr)=>arr.forEach(v=>out.push({k:"分類",t:label+"："+v,d:"查看符合條件的書籍",a:`data-gk="${key}" data-gv="${esc(v)}"`}));
+  F2("主題","theme",THEMES);F2("出版社","pub",PUBS);F2("出版地","place",PLACES);F2("閱讀狀態","status",["已讀","閱讀中","未讀"]);
+  return out;
+}
+function siteResults(q,el){
+  const k=q.toLowerCase(),re=new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
+  const hl=s=>esc(s).replace(re,m=>"<mark>"+m+"</mark>");
+  const has=a=>a.join("\n").toLowerCase().includes(k);
+  const bs=BOOKS.filter(b=>has([b.title,b.author,b.publisher,b.place,b.theme,b.status,b.year,b.review,b.sub,b.quote,era(b.year)]));
+  const its=siteItems().filter(i=>has([i.t,i.d,i.k]));
+  const g={};its.forEach(i=>(g[i.k]=g[i.k]||[]).push(i));
+  const head=t=>`<h3 class="serif" style="margin:34px 0 4px;letter-spacing:.3em;font-weight:400;color:var(--mute)">${t}</h3>`;
+  const rows=["頁面","分類","圖書館搜尋","推薦資源","聯絡方式"].filter(n=>g[n]).map(n=>head(n)+g[n].map(i=>`<button class="hit rowbtn" ${i.a}><i class="sw" style="background:hsl(${hue(i.t)} 35% 45%)"></i><div><h3>${hl(i.t)}</h3><small>${hl(i.d)}</small></div></button>`).join("")).join("");
+  const total=bs.length+its.length;
+  el.innerHTML=`<p class="note" style="text-align:center">${total?"全站共找到 "+total+" 筆結果":"沒有找到相符的內容，換個關鍵字試試吧。"}</p>${bs.length?head("書籍（"+bs.length+"）")+bs.map(rowOf).join(""):""}${rows}`;
+}
 // ===== 書籍單頁 =====
 const lk=(k,v,t)=>`<button class="lnk" data-gk="${k}" data-gv="${esc(v)}">${t}</button>`;
 let backTo="",lastQ="",sup=0;
@@ -355,11 +404,11 @@ function bookPage(id){
 }
 function goBook(id){
   backTo=cur==="book"?backTo:cur;
-  if(cur==="search"){const g=document.getElementById("gs");if(g)lastQ=g.value}
+  if(cur==="search"){const g=document.getElementById("gs");if(g)lastQ=g.value;lastSiteMode=siteMode}
   bookPage(id);
   try{if(location.hash!=="#book-"+id){sup=1;location.hash="book-"+id}}catch(e){sup=0}
 }
-function leave(){document.title="我的藏書室";if(backTo==="search")openSearch(lastQ);else show(backTo||"home")}
+function leave(){document.title="我的藏書室";if(backTo==="search")openSearch(lastQ,lastSiteMode);else show(backTo||"home")}
 function backBtn(){try{if(backTo&&location.hash){history.back();return}}catch(e){}leave()}
 window.addEventListener("hashchange",()=>{
   if(sup){sup=0;return}
@@ -371,7 +420,7 @@ function show(p){cur=p;app.classList.add("pg");setTimeout(()=>app.classList.remo
 document.addEventListener("click",async e=>{
   const t=e.target,c=s=>t.closest(s);
   if(c("nav button")){show(c("nav button").dataset.p);return}
-  if(c("#hs")){openSearch("");return}
+  if(c("#hs")){openSearch("",true);return}
   if(c("#hgo")){openSearch(document.getElementById("hq").value);return}
   if(t.id==="cl"||t.id==="mo"){document.getElementById("modal").innerHTML="";return}
   if(c("[data-back]")){backBtn();return}
@@ -382,6 +431,8 @@ document.addEventListener("click",async e=>{
   if(c("#tg")){toggleTheme();return}
   if(c("#mgo")){mapGo();return}
   if(c("#mloc")){mapLoc();return}
+  if(c("[data-go]")){show(c("[data-go]").dataset.go);return}
+  if(c("[data-ext]")){const u=c("[data-ext]").dataset.ext;if(u.startsWith("mailto:"))location.href=u;else window.open(u,"_blank","noopener");return}
   if(c("[data-find]")){const k=BOOKS.find(x=>x.id==c("[data-find]").dataset.find);if(k){libQ=k.title.split(/[：:，,]/)[0];show("res")}return}
   if(c("[data-lib]")){const base=c("[data-lib]").dataset.lib,L=LIBS.find(x=>x[1]===base),q=((document.getElementById("lq")||{}).value||"").trim(),m=document.getElementById("lm");libQ=q;
     if(L&&L[3]&&q){window.open(L[3].replace("{q}",encodeURIComponent(q)),"_blank","noopener");if(m)m.textContent="已用「"+q+"」開啟「"+L[0]+"」的搜尋結果";return}
