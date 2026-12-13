@@ -153,24 +153,24 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;letter-spacing:.25em
 <footer>收藏每一本書，也記錄每一次閱讀。</footer>
 <script>
 // ===== 書目資料：請將範例換成你自己的藏書 =====
-// status：已讀／閱讀中／未讀；rating：1–5；sub：次分類；added：上架日期（可選）；cover：可選封面（data: URI）；quote：一句話推薦；start／end：閱讀日期（例如 "2026-11-18"）
+// status：已讀／閱讀中／未讀；rating：1–5；sub：次分類；added：上架日期（可選）；cover：可選封面（data: URI）；pick：是否推薦（true／false，首頁「推薦書籍」依此顯示）；quote：一句話推薦；start／end：閱讀日期（例如 "2026-11-18"）
 const BOOKS=[
-{id:1,title:"原子習慣",author:"詹姆斯．克利爾",year:2020,place:"臺北",publisher:"方智",status:"已讀",rating:4,theme:"習慣",sub:"",end:"2026",review:""},
-{id:2,title:"給焦慮時代的哲學處方",author:"沃德．法恩斯沃斯",year:2023,place:"臺北",publisher:"麥田",status:"未讀",rating:null,theme:"哲學",sub:"",end:"",review:""},
-{id:3,title:"設計小旅宿",author:"SH美化家庭編輯部",year:2019,place:"臺北",publisher:"風和文創",status:"閱讀中",rating:null,theme:"設計",sub:"建築、圖文",end:"",review:""},
-{id:4,title:"醫生哪有那麼萌2：菜鳥以上，白袍未滿的日記",author:"Nikumon",year:2018,place:"臺北",publisher:"遠流",status:"已讀",rating:5,theme:"醫生",sub:"圖文",end:"2026",review:""},
-{id:5,title:"從急診室，致你：為你寫的60篇愛的故事",author:"南宮仁",year:2023,place:"臺北",publisher:"時報文化",status:"未讀",rating:null,theme:"醫生",sub:"散文",end:"",review:""},
-{id:6,title:"台北醫生故事3：雞婆醫生",author:"歐陽林",year:1998,place:"臺北",publisher:"麥田",status:"已讀",rating:5,theme:"醫生",sub:"散文",end:"2026",review:""},
-{id:7,title:"手感烘焙教科書",author:"君之",year:2015,place:"新北",publisher:"繪虹企業",status:"已讀",rating:4,theme:"料理",sub:"",end:"",review:""},
-{id:8,title:"鳳歸：王妃躲貓貓",author:"金大",year:2015,place:"臺北",publisher:"晴空",status:"已讀",rating:4,theme:"言情",sub:"小說",end:"2020",review:""},
-{id:9,title:"大叔與貓",author:"櫻井海",year:2019,place:"臺北",publisher:"東立",status:"已讀",rating:3,theme:"漫畫",sub:"貓",end:"2021",review:""},
-{id:10,title:"高敏感是種天賦",author:"伊麗絲・桑德",year:2017,place:"臺北",publisher:"三采",status:"已讀",rating:3,theme:"心理學",sub:"",end:"2018",review:""},
-{id:11,title:"早起致勝的12個好方法",author:"梁勝復",year:2011,place:"臺北",publisher:"三采",status:"已讀",rating:4,theme:"漫畫",sub:"習慣",end:"2011",review:""},
-{id:12,title:"克里姆林宮的餐桌",author:"維特多・沙博爾夫斯基",year:2023,place:"新北",publisher:"衛城",status:"閱讀中",rating:5,theme:"料理",sub:"傳記",end:"",review:""},
-{id:13,title:"今文觀止：試從故紙看今朝",author:"張作錦",year:2022,place:"臺北",publisher:"遠見",status:"未讀",rating:null,theme:"社會史",sub:"",end:"",review:""},
-{id:14,title:"急診鋼鐵人2.0：戰鬥吧！護理師",author:"急診醫生Dr.魏",year:2016,place:"臺北",publisher:"三采",status:"已讀",rating:4,theme:"醫生",sub:"圖文",end:"2016",review:""},
-{id:15,title:"深院月",author:"蝴蝶Seba",year:2014,place:"新北",publisher:"雅書堂文化",status:"已讀",rating:4,theme:"言情",sub:"小說",end:"2014",review:""},
-{id:16,title:"黃阿瑪的後宮生活：怎麼可能忘了你",author:"黃阿瑪、志明與狸貓",year:2019,place:"臺北",publisher:"布克文化",status:"已讀",rating:3,theme:"圖文",sub:"貓",end:"2019",review:""}
+{id:1,title:"原子習慣",author:"詹姆斯．克利爾",year:2020,place:"臺北",publisher:"方智",status:"已讀",rating:4,theme:"習慣",sub:"",end:"2026",pick:true,review:""},
+{id:2,title:"給焦慮時代的哲學處方",author:"沃德．法恩斯沃斯",year:2023,place:"臺北",publisher:"麥田",status:"未讀",rating:null,theme:"哲學",sub:"",end:"",pick:false,review:""},
+{id:3,title:"設計小旅宿",author:"SH美化家庭編輯部",year:2019,place:"臺北",publisher:"風和文創",status:"閱讀中",rating:null,theme:"設計",sub:"建築、圖文",end:"",pick:false,review:""},
+{id:4,title:"醫生哪有那麼萌2：菜鳥以上，白袍未滿的日記",author:"Nikumon",year:2018,place:"臺北",publisher:"遠流",status:"已讀",rating:5,theme:"醫生",sub:"圖文",end:"2026",pick:true,review:""},
+{id:5,title:"從急診室，致你：為你寫的60篇愛的故事",author:"南宮仁",year:2023,place:"臺北",publisher:"時報文化",status:"未讀",rating:null,theme:"醫生",sub:"散文",end:"",pick:false,review:""},
+{id:6,title:"台北醫生故事3：雞婆醫生",author:"歐陽林",year:1998,place:"臺北",publisher:"麥田",status:"已讀",rating:5,theme:"醫生",sub:"散文",end:"2026",pick:true,review:""},
+{id:7,title:"手感烘焙教科書",author:"君之",year:2015,place:"新北",publisher:"繪虹企業",status:"已讀",rating:4,theme:"料理",sub:"",end:"2015",pick:false,review:""},
+{id:8,title:"鳳歸：王妃躲貓貓",author:"金大",year:2015,place:"臺北",publisher:"晴空",status:"已讀",rating:4,theme:"言情",sub:"小說",end:"2020",pick:false,review:""},
+{id:9,title:"大叔與貓",author:"櫻井海",year:2019,place:"臺北",publisher:"東立",status:"已讀",rating:3,theme:"漫畫",sub:"貓",end:"2021",pick:false,review:""},
+{id:10,title:"高敏感是種天賦",author:"伊麗絲・桑德",year:2017,place:"臺北",publisher:"三采",status:"已讀",rating:3,theme:"心理學",sub:"",end:"2018",pick:false,review:""},
+{id:11,title:"早起致勝的12個好方法",author:"梁勝復",year:2011,place:"臺北",publisher:"三采",status:"已讀",rating:4,theme:"漫畫",sub:"習慣",end:"2011",pick:false,review:""},
+{id:12,title:"克里姆林宮的餐桌",author:"維特多・沙博爾夫斯基",year:2023,place:"新北",publisher:"衛城",status:"閱讀中",rating:5,theme:"料理",sub:"傳記",end:"",pick:true,review:""},
+{id:13,title:"今文觀止：試從故紙看今朝",author:"張作錦",year:2022,place:"臺北",publisher:"遠見",status:"未讀",rating:null,theme:"社會史",sub:"",end:"",pick:false,review:""},
+{id:14,title:"急診鋼鐵人2.0：戰鬥吧！護理師",author:"急診醫生Dr.魏",year:2016,place:"臺北",publisher:"三采",status:"已讀",rating:4,theme:"醫生",sub:"圖文",end:"2016",pick:true,review:""},
+{id:15,title:"深院月",author:"蝴蝶Seba",year:2014,place:"新北",publisher:"雅書堂文化",status:"已讀",rating:4,theme:"言情",sub:"小說",end:"2014",pick:false,review:""},
+{id:16,title:"黃阿瑪的後宮生活：怎麼可能忘了你",author:"黃阿瑪、志明與狸貓",year:2019,place:"臺北",publisher:"布克文化",status:"已讀",rating:3,theme:"圖文",sub:"貓",end:"2019",pick:false,review:""}
 ];
 const ERAS=["1999 年以前","2000–2009","2010–2019","2020 年以後"];
 const era=y=>y<2000?ERAS[0]:y<2010?ERAS[1]:y<2020?ERAS[2]:ERAS[3];
@@ -225,12 +225,12 @@ function card(b,isNew){
 function home(){
   const n=f=>BOOKS.filter(f).length;
   const S=[["book","全部藏書",BOOKS.length,"all"],["mark","尚未閱讀",n(b=>b.status==="未讀"),"status=未讀"],["book","閱讀中",n(b=>b.status==="閱讀中"),"status=閱讀中"],["heart","最愛收藏",n(b=>b.rating===5),"rate=5"]];
-  const reading=readingBlock(),picks=BOOKS.filter(b=>b.rating>=4),fresh=[...BOOKS].sort((a,b)=>(b.added||"").localeCompare(a.added||"")||b.id-a.id).slice(0,4);
+  const reading=readingBlock(),picks=BOOKS.filter(b=>b.pick),fresh=[...BOOKS].sort((a,b)=>(b.added||"").localeCompare(a.added||"")||b.id-a.id).slice(0,4);
   app.innerHTML=`<section class="hero"${HERO_IMG?` style="background:url('${HERO_IMG}') center/cover no-repeat"`:""}>${HERO_IMG?"":heroArt()}<h1>我的藏書室</h1><p>收藏每一本書，也記錄每一次閱讀。</p>
   <div class="pill">${ic("search")}<input id="hq" placeholder="搜尋書名、作者、出版者、心得…" aria-label="搜尋"><button id="hgo" aria-label="搜尋">${ic("arrow")}</button></div></section>
   <div class="w"><div class="stats">${S.map(s=>`<button class="stat" data-f="${s[3]}">${ic(s[0])}<div><b>${s[1]}</b><small>共 ${s[2]} 本</small></div>${ic("arrow","ar")}</button>`).join("")}</div>
   <div class="about"><p>這裡是我個人的閱讀角落，記錄每一本買下、讀過或等待翻開的書，包含出版資訊、閱讀狀態、評分與一點心得。歡迎隨意翻閱，也可到「訪客提問」留下你的問題或推薦。</p></div>
-  ${reading}<h2>推薦書籍</h2><div class="grid">${picks.map(b=>card(b)).join("")}</div>
+  ${reading}${picks.length?`<h2>推薦書籍</h2><div class="grid">${picks.map(b=>card(b)).join("")}</div>`:""}
   <h2>新書上架</h2><div class="grid">${fresh.map(b=>card(b,true)).join("")}</div>
   <h2>從主題開始逛</h2><div class="row" style="justify-content:center">${THEMES.map(t=>`<button class="chip" data-theme="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>`;
 }
